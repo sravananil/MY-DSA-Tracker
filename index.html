@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My DSA 48 Problems Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card h3 {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .filter-group select {
+            padding: 8px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            padding: 0 30px 30px 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        thead {
+            background: #667eea;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        th {
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .pattern-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .pattern-two-pointers { background: #e3f2fd; color: #1976d2; }
+        .pattern-sliding-window { background: #f3e5f5; color: #7b1fa2; }
+        .pattern-fast-slow-pointers { background: #fff3e0; color: #f57c00; }
+        .pattern-hashmap-hashset { background: #e8f5e9; color: #388e3c; }
+        .pattern-binary-search { background: #fce4ec; color: #c2185b; }
+        
+        .difficulty {
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .difficulty-easy { color: #28a745; background: #d4edda; }
+        .difficulty-medium { color: #ffc107; background: #fff3cd; }
+        .difficulty-hard { color: #dc3545; background: #f8d7da; }
+        
+        .status-select {
+            padding: 6px 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .status-not-started { background: #f8f9fa; }
+        .status-in-progress { background: #fff3cd; }
+        .status-completed { background: #d4edda; }
+        .status-need-review { background: #f8d7da; }
+        
+        input[type="text"], input[type="date"], input[type="number"] {
+            padding: 6px 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 13px;
+            width: 100%;
+        }
+        
+        textarea {
+            padding: 6px 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 13px;
+            width: 100%;
+            min-height: 40px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .problem-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .problem-link:hover {
+            text-decoration: underline;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .sync-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .sync-saved {
+            background: #d4edda;
+            color: #28a745;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            table {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 My DSA 48 Problems Journey</h1>
+            <p>Master 5 Core Patterns in 45 Days | Path to SDE Success</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total Problems</h3>
+                <div class="number" id="totalProblems">48</div>
+            </div>
+            <div class="stat-card">
+                <h3>Completed</h3>
+                <div class="number" id="completedProblems">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>In Progress</h3>
+                <div class="number" id="inProgressProblems">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Completion %</h3>
+                <div class="number" id="completionPercent">0%</div>
+            </div>
+            <div class="stat-card">
+                <h3>Days Since Start</h3>
+                <div class="number" id="daysElapsed">0</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-success" onclick="markTodayCompleted()">✅ Mark Today Done</button>
+            <button class="btn btn-primary" onclick="exportToCSV()">📥 Download CSV</button>
+            <button class="btn btn-primary" onclick="importFromCSV()">📤 Import CSV</button>
+            <button class="btn btn-danger" onclick="resetAllData()">🔄 Reset All</button>
+            <span class="sync-status sync-saved" id="syncStatus">💾 Auto-saved</span>
+            <div class="filter-group">
+                <label>Pattern:</label>
+                <select id="patternFilter" onchange="filterTable()">
+                    <option value="all">All Patterns</option>
+                    <option value="Two Pointers">Two Pointers</option>
+                    <option value="Sliding Window">Sliding Window</option>
+                    <option value="Fast & Slow Pointers">Fast & Slow Pointers</option>
+                    <option value="HashMap/HashSet">HashMap/HashSet</option>
+                    <option value="Binary Search">Binary Search</option>
+                </select>
+                <select id="statusFilter" onchange="filterTable()">
+                    <option value="all">All Status</option>
+                    <option value="Not Started">Not Started</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Need Review">Need Review</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="problemTable">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">Day</th>
+                        <th style="width: 250px;">Problem</th>
+                        <th style="width: 150px;">Pattern</th>
+                        <th style="width: 100px;">Difficulty</th>
+                        <th style="width: 120px;">Date</th>
+                        <th style="width: 130px;">Status</th>
+                        <th style="width: 100px;">Time (mins)</th>
+                        <th style="width: 200px;">Notes</th>
+                        <th style="width: 120px;">Redo Date</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            <p><strong>💪 Remember:</strong> Consistency > Intensity | 1-2 problems/day = Interview Ready in 45 days</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Pattern-First Learning | Your data is saved in browser localStorage</p>
+            <p style="margin-top: 5px; font-size: 0.8em; color: #999;">Access from any device using the same browser | Export CSV for backup</p>
+        </div>
+    </div>
+
+    <input type="file" id="csvFileInput" accept=".csv" style="display: none;" onchange="handleCSVImport(event)">
+
+    <script>
+        const problems = [
+            {day: 1, name: "Valid Palindrome", link: "https://leetcode.com/problems/valid-palindrome/", pattern: "Two Pointers", difficulty: "Easy"},
+            {day: 2, name: "Remove Element", link: "https://leetcode.com/problems/remove-element/", pattern: "Two Pointers", difficulty: "Easy"},
+            {day: 3, name: "Remove Duplicates from Sorted Array", link: "https://leetcode.com/problems/remove-duplicates-from-sorted-array/", pattern: "Two Pointers", difficulty: "Easy"},
+            {day: 4, name: "Move Zeroes", link: "https://leetcode.com/problems/move-zeroes/", pattern: "Two Pointers", difficulty: "Easy"},
+            {day: 5, name: "Two Sum II", link: "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/", pattern: "Two Pointers", difficulty: "Medium"},
+            {day: 6, name: "3Sum", link: "https://leetcode.com/problems/3sum/", pattern: "Two Pointers", difficulty: "Medium"},
+            {day: 7, name: "Container With Most Water", link: "https://leetcode.com/problems/container-with-most-water/", pattern: "Two Pointers", difficulty: "Medium"},
+            {day: 8, name: "Sort Colors", link: "https://leetcode.com/problems/sort-colors/", pattern: "Two Pointers", difficulty: "Medium"},
+            {day: 9, name: "Trapping Rain Water", link: "https://leetcode.com/problems/trapping-rain-water/", pattern: "Two Pointers", difficulty: "Hard"},
+            {day: 10, name: "4Sum", link: "https://leetcode.com/problems/4sum/", pattern: "Two Pointers", difficulty: "Medium"},
+            {day: 11, name: "Maximum Sum Subarray of Size K", link: "#", pattern: "Sliding Window", difficulty: "Easy"},
+            {day: 12, name: "Minimum Size Subarray Sum", link: "https://leetcode.com/problems/minimum-size-subarray-sum/", pattern: "Sliding Window", difficulty: "Medium"},
+            {day: 13, name: "Longest Substring Without Repeating Characters", link: "https://leetcode.com/problems/longest-substring-without-repeating-characters/", pattern: "Sliding Window", difficulty: "Medium"},
+            {day: 14, name: "Permutation in String", link: "https://leetcode.com/problems/permutation-in-string/", pattern: "Sliding Window", difficulty: "Medium"},
+            {day: 15, name: "Find All Anagrams in a String", link: "https://leetcode.com/problems/find-all-anagrams-in-a-string/", pattern: "Sliding Window", difficulty: "Medium"},
+            {day: 16, name: "Longest Repeating Character Replacement", link: "https://leetcode.com/problems/longest-repeating-character-replacement/", pattern: "Sliding Window", difficulty: "Medium"},
+            {day: 17, name: "Max Consecutive Ones III", link: "https://leetcode.com/problems/max-consecutive-ones-iii/", pattern: "Sliding Window", difficulty: "Medium"},
+            {day: 18, name: "Fruit Into Baskets", link: "https://leetcode.com/problems/fruit-into-baskets/", pattern: "Sliding Window", difficulty: "Medium"},
+            {day: 19, name: "Minimum Window Substring", link: "https://leetcode.com/problems/minimum-window-substring/", pattern: "Sliding Window", difficulty: "Hard"},
+            {day: 20, name: "Substring with Concatenation of All Words", link: "https://leetcode.com/problems/substring-with-concatenation-of-all-words/", pattern: "Sliding Window", difficulty: "Hard"},
+            {day: 21, name: "Linked List Cycle", link: "https://leetcode.com/problems/linked-list-cycle/", pattern: "Fast & Slow Pointers", difficulty: "Easy"},
+            {day: 22, name: "Middle of the Linked List", link: "https://leetcode.com/problems/middle-of-the-linked-list/", pattern: "Fast & Slow Pointers", difficulty: "Easy"},
+            {day: 23, name: "Happy Number", link: "https://leetcode.com/problems/happy-number/", pattern: "Fast & Slow Pointers", difficulty: "Easy"},
+            {day: 24, name: "Linked List Cycle II", link: "https://leetcode.com/problems/linked-list-cycle-ii/", pattern: "Fast & Slow Pointers", difficulty: "Medium"},
+            {day: 25, name: "Palindrome Linked List", link: "https://leetcode.com/problems/palindrome-linked-list/", pattern: "Fast & Slow Pointers", difficulty: "Easy"},
+            {day: 26, name: "Reorder List", link: "https://leetcode.com/problems/reorder-list/", pattern: "Fast & Slow Pointers", difficulty: "Medium"},
+            {day: 27, name: "Find the Duplicate Number", link: "https://leetcode.com/problems/find-the-duplicate-number/", pattern: "Fast & Slow Pointers", difficulty: "Medium"},
+            {day: 28, name: "Circular Array Loop", link: "https://leetcode.com/problems/circular-array-loop/", pattern: "Fast & Slow Pointers", difficulty: "Medium"},
+            {day: 29, name: "Two Sum", link: "https://leetcode.com/problems/two-sum/", pattern: "HashMap/HashSet", difficulty: "Easy"},
+            {day: 30, name: "Contains Duplicate", link: "https://leetcode.com/problems/contains-duplicate/", pattern: "HashMap/HashSet", difficulty: "Easy"},
+            {day: 31, name: "Valid Anagram", link: "https://leetcode.com/problems/valid-anagram/", pattern: "HashMap/HashSet", difficulty: "Easy"},
+            {day: 32, name: "Ransom Note", link: "https://leetcode.com/problems/ransom-note/", pattern: "HashMap/HashSet", difficulty: "Easy"},
+            {day: 33, name: "Group Anagrams", link: "https://leetcode.com/problems/group-anagrams/", pattern: "HashMap/HashSet", difficulty: "Medium"},
+            {day: 34, name: "Longest Consecutive Sequence", link: "https://leetcode.com/problems/longest-consecutive-sequence/", pattern: "HashMap/HashSet", difficulty: "Medium"},
+            {day: 35, name: "Top K Frequent Elements", link: "https://leetcode.com/problems/top-k-frequent-elements/", pattern: "HashMap/HashSet", difficulty: "Medium"},
+            {day: 36, name: "Subarray Sum Equals K", link: "https://leetcode.com/problems/subarray-sum-equals-k/", pattern: "HashMap/HashSet", difficulty: "Medium"},
+            {day: 37, name: "Longest Substring with At Most K Distinct", link: "https://www.lintcode.com/problem/386/", pattern: "HashMap/HashSet", difficulty: "Medium"},
+            {day: 38, name: "Isomorphic Strings", link: "https://leetcode.com/problems/isomorphic-strings/", pattern: "HashMap/HashSet", difficulty: "Easy"},
+            {day: 39, name: "Binary Search", link: "https://leetcode.com/problems/binary-search/", pattern: "Binary Search", difficulty: "Easy"},
+            {day: 40, name: "First Bad Version", link: "https://leetcode.com/problems/first-bad-version/", pattern: "Binary Search", difficulty: "Easy"},
+            {day: 41, name: "Search Insert Position", link: "https://leetcode.com/problems/search-insert-position/", pattern: "Binary Search", difficulty: "Easy"},
+            {day: 42, name: "Valid Perfect Square", link: "https://leetcode.com/problems/valid-perfect-square/", pattern: "Binary Search", difficulty: "Easy"},
+            {day: 43, name: "Find Smallest Letter Greater Than Target", link: "https://leetcode.com/problems/find-smallest-letter-greater-than-target/", pattern: "Binary Search", difficulty: "Easy"},
+            {day: 44, name: "Search in Rotated Sorted Array", link: "https://leetcode.com/problems/search-in-rotated-sorted-array/", pattern: "Binary Search", difficulty: "Medium"},
+            {day: 45, name: "Find Minimum in Rotated Sorted Array", link: "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/", pattern: "Binary Search", difficulty: "Medium"},
+            {day: 46, name: "Peak Index in a Mountain Array", link: "https://leetcode.com/problems/peak-index-in-a-mountain-array/", pattern: "Binary Search", difficulty: "Medium"},
+            {day: 47, name: "Find K Closest Elements", link: "https://leetcode.com/problems/find-k-closest-elements/", pattern: "Binary Search", difficulty: "Medium"},
+            {day: 48, name: "Median of Two Sorted Arrays", link: "https://leetcode.com/problems/median-of-two-sorted-arrays/", pattern: "Binary Search", difficulty: "Hard"}
+        ];
+
+        let tableData = problems.map(p => ({
+            ...p,
+            date: '',
+            status: 'Not Started',
+            time: '',
+            notes: '',
+            redoDate: ''
+        }));
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            tableData.forEach((item, index) => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td><strong>${item.day}</strong></td>
+                    <td><a href="${item.link}" target="_blank" class="problem-link">${item.name}</a></td>
+                    <td><span class="pattern-badge pattern-${item.pattern.toLowerCase().replace(/[^a-z]/g, '-')}">${item.pattern}</span></td>
+                    <td><span class="difficulty difficulty-${item.difficulty.toLowerCase()}">${item.difficulty}</span></td>
+                    <td><input type="date" value="${item.date}" onchange="updateData(${index}, 'date', this.value)"></td>
+                    <td>
+                        <select class="status-select status-${item.status.toLowerCase().replace(/ /g, '-')}" 
+                                onchange="updateData(${index}, 'status', this.value)">
+                            <option value="Not Started" ${item.status === 'Not Started' ? 'selected' : ''}>Not Started</option>
+                            <option value="In Progress" ${item.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="Completed" ${item.status === 'Completed' ? 'selected' : ''}>✅ Completed</option>
+                            <option value="Need Review" ${item.status === 'Need Review' ? 'selected' : ''}>🔄 Need Review</option>
+                        </select>
+                    </td>
+                    <td><input type="number" value="${item.time}" onchange="updateData(${index}, 'time', this.value)" placeholder="mins"></td>
+                    <td><textarea onchange="updateData(${index}, 'notes', this.value)" placeholder="Notes...">${item.notes}</textarea></td>
+                    <td><input type="date" value="${item.redoDate}" onchange="updateData(${index}, 'redoDate', this.value)"></td>
+                `;
+            });
+            
+            updateStats();
+        }
+
+        function updateData(index, field, value) {
+            tableData[index][field] = value;
+            
+            if (field === 'status' && value === 'Completed' && tableData[index].date) {
+                const completionDate = new Date(tableData[index].date);
+                completionDate.setDate(completionDate.getDate() + 14);
+                tableData[index].redoDate = completionDate.toISOString().split('T')[0];
+            }
+            
+            if (field === 'status') {
+                const select = event.target;
+                select.className = `status-select status-${value.toLowerCase().replace(/ /g, '-')}`;
+            }
+            
+            saveToLocalStorage();
+            updateStats();
+            if (field === 'status' || field === 'date' || field === 'redoDate') {
+                renderTable();
+            }
+        }
+
+        function updateStats() {
+            const completed = tableData.filter(p => p.status === 'Completed').length;
+            const inProgress = tableData.filter(p => p.status === 'In Progress').length;
+            const percentage = Math.round((completed / 48) * 100);
+            
+            document.getElementById('completedProblems').textContent = completed;
+            document.getElementById('inProgressProblems').textContent = inProgress;
+            document.getElementById('completionPercent').textContent = percentage + '%';
+            
+            const dates = tableData.map(p => p.date).filter(d => d);
+            if (dates.length > 0) {
+                const firstDate = new Date(Math.min(...dates.map(d => new Date(d))));
+                const today = new Date();
+                const diffDays = Math.floor((today - firstDate) / (1000 * 60 * 60 * 24));
+                document.getElementById('daysElapsed').textContent = diffDays;
+            }
+        }
+
+        function filterTable() {
+            const patternFilter = document.getElementById('patternFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach((row, index) => {
+                const item = tableData[index];
+                const matchPattern = patternFilter === 'all' || item.pattern === patternFilter;
+                const matchStatus = statusFilter === 'all' || item.status === statusFilter;
+                
+                row.style.display = matchPattern && matchStatus ? '' : 'none';
+            });
+        }
+
+        function markTodayCompleted() {
+            const today = new Date().toISOString().split('T')[0];
+            const nextIncomplete = tableData.findIndex(p => p.status !== 'Completed');
+            
+            if (nextIncomplete !== -1) {
+                tableData[nextIncomplete].date = today;
+                tableData[nextIncomplete].status = 'Completed';
+                
+                const redoDate = new Date();
+                redoDate.setDate(redoDate.getDate() + 14);
+                tableData[nextIncomplete].redoDate = redoDate.toISOString().split('T')[0];
+                
+                saveToLocalStorage();
+                renderTable();
+                alert(`✅ Marked Day ${tableData[nextIncomplete].day}: ${tableData[nextIncomplete].name} as completed!`);
+            } else {
+                alert('🎉 All 48 problems completed! You are a DSA master!');
+            }
+        }
+
+        function exportToCSV() {
+            let csv = 'Day,Problem,Pattern,Difficulty,Date,Status,Time (mins),Notes,Redo Date\n';
+            
+            tableData.forEach(item => {
+                csv += `${item.day},"${item.name}","${item.pattern}","${item.difficulty}","${item.date}","${item.status}","${item.time}","${item.notes}","${item.redoDate}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `DSA_Tracker_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function importFromCSV() {
+            document.getElementById('csvFileInput').click();
+        }
+
+        function handleCSVImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const lines = text.split('\n').slice(1);
+                
+                lines.forEach((line, index) => {
+                    if (line.trim() && index < tableData.length) {
+                        const values = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g);
+                        if (values && values.length >= 9) {
+                            tableData[index].date = values[4].replace(/"/g, '');
+                            tableData[index].status = values[5].replace(/"/g, '');
+                            tableData[index].time = values[6].replace(/"/g, '');
+                            tableData[index].notes = values[7].replace(/"/g, '');
+                            tableData[index].redoDate = values[8].replace(/"/g, '');
+                        }
+                    }
+                });
+                
+                saveToLocalStorage();
+                renderTable();
+                alert('✅ CSV imported successfully!');
+            };
+            reader.readAsText(file);
+        }
+
+        function resetAllData() {
+            if (confirm('⚠️ Are you sure? This will delete ALL your progress!')) {
+                if (confirm('🔴 FINAL WARNING: This cannot be undone!')) {
+                    tableData = problems.map(p => ({
+                        ...p,
+                        date: '',
+                        status: 'Not Started',
+                        time: '',
+                        notes: '',
+                        redoDate: ''
+                    }));
+                    localStorage.removeItem('dsaTracker48');
+                    renderTable();
+                    alert('🔄 All data has been reset!');
+                }
+            }
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('dsaTracker48', JSON.stringify(tableData));
+            showSyncStatus();
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('dsaTracker48');
+            if (saved) {
+                tableData = JSON.parse(saved);
+            }
+        }
+
+        function showSyncStatus() {
+            const status = document.getElementById('syncStatus');
+            status.textContent = '💾 Saved!';
+            status.className = 'sync-status sync-saved';
+        }
+
+        // Initialize
+        loadFromLocalStorage();
+        renderTable();
+    </script>
+</body>
+</html>
